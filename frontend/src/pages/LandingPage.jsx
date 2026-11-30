@@ -1,316 +1,283 @@
 import { Link } from "react-router-dom";
-import { 
-  Sparkles, 
-  Target, 
-  FileText, 
-  TrendingUp, 
-  CheckCircle2, 
-  ArrowRight, 
-  Building2, 
-  Users, 
-  Zap, 
-  ShieldCheck, 
-  BrainCircuit, 
-  Compass,
-  FileCheck2,
-  Cpu,
-  Layers
+import {
+  ArrowRight,
+  BarChart3,
+  Check,
+  FileSearch,
+  History,
+  KeyRound,
+  PenLine,
+  SpellCheck,
+  Target,
+  Upload,
+  Wand2,
+  ListChecks,
 } from "lucide-react";
 
+import BrandMark from "../components/BrandMark";
 import ProductPreviewCard from "../components/ProductPreviewCard";
 import PublicHeader from "../components/PublicHeader";
 import { useAuthStore } from "../stores/authStore";
 
-const heroMetrics = [
-  { label: "Checks Per File", value: "24+ Metrics", icon: Target },
-  { label: "Extraction Formats", value: "PDF & DOCX", icon: FileText },
-  { label: "Dual Capabilities", value: "Applicant + Recruiter", icon: Users },
-];
-
-const featureCards = [
+const features = [
+  {
+    icon: BarChart3,
+    title: "ATS score out of 100",
+    copy: "See how an applicant tracking system is likely to read your resume, with the reasons behind the number.",
+  },
+  {
+    icon: KeyRound,
+    title: "Missing keywords",
+    copy: "Find the skills and terms recruiters search for that your resume doesn't mention yet.",
+  },
   {
     icon: Target,
-    title: "ATS Compatibility Engine",
-    copy: "Deep-scans headers, layout structures, and semantic keywords against real Applicant Tracking System scoring algorithms.",
-    badge: "ATS Scored",
+    title: "Job description match",
+    copy: "Paste a job post to see how closely you fit it and what to add before you apply.",
   },
   {
-    icon: BrainCircuit,
-    title: "AI Keyword & Skill Gap Matrix",
-    copy: "Identifies essential hard and soft skills missing from your experience and suggests natural phrasing to close the gap.",
-    badge: "Smart Diagnostics",
+    icon: PenLine,
+    title: "Stronger bullet points",
+    copy: "Get concrete suggestions to turn duties into measurable results for projects and experience.",
   },
   {
-    icon: Building2,
-    title: "Employer Talent Matching",
-    copy: "Employers post jobs and let our semantic matching engine automatically rank and surface the top candidate resumes instantly.",
-    badge: "Recruitment AI",
+    icon: SpellCheck,
+    title: "Grammar and clarity",
+    copy: "Catch wording, tense and consistency issues that make a resume read as rushed.",
+  },
+  {
+    icon: History,
+    title: "Version history",
+    copy: "Every analysis is saved, so you can compare drafts and see your score improve over time.",
   },
 ];
 
-const workflowSteps = [
+const steps = [
   {
-    step: "01",
-    title: "Upload Your Document",
-    copy: "Drop your PDF or DOCX resume. Our high-precision parser extracts sections, dates, technologies, and achievements.",
+    icon: Upload,
+    title: "Upload your resume",
+    copy: "Drop in a PDF or Word file. Optionally paste the job description you're targeting.",
   },
   {
-    step: "02",
-    title: "AI Deep Inspection",
-    copy: "Gemini AI analyzes your bullet points, quantifies your impact, checks grammar/spelling, and grades ATS keyword density.",
+    icon: FileSearch,
+    title: "Get your report",
+    copy: "AI reviews structure, keywords, impact and writing, then scores each area.",
   },
   {
-    step: "03",
-    title: "Apply Actionable Fixes",
-    copy: "Revisit bullet point rewrites, add missing skills, tailor against target job descriptions, and watch your hiring rate climb.",
+    icon: Wand2,
+    title: "Fix and re-check",
+    copy: "Apply the suggestions, upload the new version and watch the score move.",
   },
 ];
 
-const audiencePillars = [
-  {
-    role: "For Job Seekers",
-    headline: "Land more interviews with a polished, parser-proof resume.",
-    benefits: [
-      "Instant ATS & readability score breakdown (0-100)",
-      "Target Job Description matching for tailored applications",
-      "Missing skill suggestions and bullet impact enhancements",
-      "Saved history to benchmark revisions across drafts",
-    ],
-    cta: "Optimize My Resume",
-    link: "/register",
-    badge: "Candidate Toolkit",
-  },
-  {
-    role: "For Employers & Recruiters",
-    headline: "Source, rank, and hire top-tier candidates in minutes.",
-    benefits: [
-      "Create jobs with customizable required skill stacks",
-      "Automated semantic candidate scoring against job specs",
-      "One-click candidate shortlisting and direct resume review",
-      "Ranked applicant leaderboards with match percentages",
-    ],
-    cta: "Start Hiring Faster",
-    link: "/register",
-    badge: "Recruiter Suite",
-  },
+const employerPoints = [
+  "Post a role with the skills it needs",
+  "Every applicant is scored against the job description automatically",
+  "Review ranked candidates and shortlist or reject in one click",
+];
+
+const sampleCandidates = [
+  { name: "Candidate A", role: "Frontend Engineer", score: 91, status: "Shortlisted" },
+  { name: "Candidate B", role: "Frontend Engineer", score: 84, status: "Applied" },
+  { name: "Candidate C", role: "Frontend Engineer", score: 67, status: "Applied" },
 ];
 
 const LandingPage = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const user = useAuthStore((state) => state.user);
-
-  const getDashboardLink = () => {
-    if (!isAuthenticated) return "/register";
-    return user?.role === "employer" ? "/employer" : "/dashboard";
-  };
+  const primaryLink = isAuthenticated ? "/dashboard" : "/register";
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100/50 to-white text-slate-900 selection:bg-indigo-500 selection:text-white pb-16">
+    <div className="min-h-screen overflow-x-clip text-slate-900">
       <PublicHeader />
 
       <main>
-        {/* Hero Section */}
-        <section className="relative mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pb-24 lg:pt-12">
-          {/* Subtle background glow */}
-          <div className="absolute left-1/2 top-0 -translate-x-1/2 h-96 w-full max-w-4xl bg-gradient-to-tr from-indigo-200/40 via-violet-200/30 to-emerald-100/40 blur-3xl pointer-events-none rounded-full" />
-
-          <div className="relative grid items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
-            <div className="space-y-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-white/80 px-4 py-1.5 text-xs font-bold text-indigo-700 shadow-xs backdrop-blur-md">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-                <span>Next-Gen AI Resume & Talent Intelligence</span>
-              </div>
-
-              <div className="space-y-4">
-                <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-[1.12]">
-                  Elevate your resume before <span className="gradient-text">recruiters review it.</span>
-                </h1>
-                <p className="max-w-xl text-base sm:text-lg leading-relaxed text-slate-600">
-                  Instant ATS diagnostics, semantic keyword matching, impact phrase rewriting, and automated candidate ranking powered by modern AI.
-                </p>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                <Link
-                  to={getDashboardLink()}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-600 px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-indigo-500/25 transition hover:scale-[1.02] hover:shadow-indigo-500/35"
-                >
-                  <Zap className="h-4 w-4" />
-                  <span>{isAuthenticated ? "Go to Dashboard" : "Start Free Analysis"}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <a
-                  href="#workflow"
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/80 px-5 py-3.5 text-sm font-bold text-slate-700 shadow-xs transition hover:bg-slate-50 hover:text-slate-900"
-                >
-                  <span>See How It Works</span>
-                </a>
-              </div>
-
-              {/* Metric Chips */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                {heroMetrics.map((metric) => {
-                  const Icon = metric.icon;
-                  return (
-                    <div key={metric.label} className="rounded-2xl border border-slate-200/70 bg-white/80 p-3.5 shadow-xs backdrop-blur-md flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-extrabold text-slate-900 truncate">{metric.value}</p>
-                        <p className="text-[11px] font-medium text-slate-500 truncate">{metric.label}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Interactive Product Preview */}
-            <div className="relative">
-              <ProductPreviewCard />
-            </div>
-          </div>
-        </section>
-
-        {/* Feature Grid */}
-        <section id="features" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/70 px-3 py-1 text-xs font-bold text-indigo-700">
-              <Cpu className="h-3.5 w-3.5" /> Capabilities
+        {/* Hero */}
+        <section className="container-page grid items-center gap-12 pb-20 pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-28 lg:pt-20">
+          <div>
+            <span className="pill">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              Free AI resume review for job seekers and hiring teams
             </span>
-            <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
-              Everything needed to pass ATS screens & land offers.
-            </h2>
-            <p className="text-base text-slate-600">
-              Traditional resume checks give vague advice. Our AI runs full semantic vector analysis to deliver deep, actionable improvements.
+
+            <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1.05] text-slate-950 sm:text-6xl">
+              Know how your resume scores before a recruiter&nbsp;does.
+            </h1>
+
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
+              Upload your resume and get an ATS score, the keywords you're missing, and specific fixes for every
+              section, tailored to the job you want.
             </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link to={primaryLink} className="button-primary !px-5 !py-3 text-[15px]">
+                {isAuthenticated ? "Open your workspace" : "Analyze my resume"}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a href="#how-it-works" className="button-secondary !px-5 !py-3 text-[15px]">
+                See how it works
+              </a>
+            </div>
+
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-500">
+              {["PDF or Word", "Up to 5 MB", "No credit card"].map((item) => (
+                <li key={item} className="flex items-center gap-1.5">
+                  <Check className="h-4 w-4 text-emerald-600" />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {featureCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <article
-                  key={card.title}
-                  className="rounded-3xl border border-slate-200/80 bg-white/90 p-7 shadow-soft transition hover:-translate-y-1 hover:shadow-xl hover:border-indigo-200 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 text-indigo-600 border border-indigo-100 shadow-inner">
-                        <Icon className="h-6 w-6" />
-                      </div>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">
-                        {card.badge}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-5 text-xl font-bold text-slate-900">{card.title}</h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{card.copy}</p>
-                  </div>
-
-                  <div className="mt-6 flex items-center gap-1 text-xs font-bold text-indigo-600 group cursor-pointer">
-                    <span>Learn more</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <ProductPreviewCard />
         </section>
 
-        {/* Audience Split: Job Seeker vs Recruiter */}
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="grid gap-8 lg:grid-cols-2">
-            {audiencePillars.map((pillar) => (
-              <div
-                key={pillar.role}
-                className="relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-white p-8 shadow-soft flex flex-col justify-between"
-              >
-                <div>
-                  <span className="inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 border border-indigo-100">
-                    {pillar.badge}
-                  </span>
-                  <h3 className="mt-4 text-2xl font-black text-slate-900">{pillar.role}</h3>
-                  <p className="mt-2 text-sm text-slate-600">{pillar.headline}</p>
-
-                  <div className="mt-6 space-y-3">
-                    {pillar.benefits.map((benefit, i) => (
-                      <div key={i} className="flex items-start gap-2.5 text-xs text-slate-700">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
-                        <span>{benefit}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-8 pt-6 border-t border-slate-100">
-                  <Link
-                    to={pillar.link}
-                    className="inline-flex items-center gap-2 text-sm font-bold text-indigo-600 hover:text-indigo-800 transition"
-                  >
-                    <span>{pillar.cta}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Step by Step Workflow */}
-        <section id="workflow" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="rounded-[36px] bg-slate-900 p-8 sm:p-12 lg:p-16 text-white relative overflow-hidden shadow-2xl">
-            <div className="absolute -right-20 -bottom-20 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
-            <div className="absolute -left-20 -top-20 h-80 w-80 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none" />
-
-            <div className="relative text-center max-w-2xl mx-auto space-y-3 mb-12">
-              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-indigo-300 border border-white/10">
-                Simple 3-Step Iteration
-              </span>
-              <h2 className="text-3xl font-black sm:text-4xl">How AI Resume Analyzer Works</h2>
-              <p className="text-slate-400 text-sm">
-                Iterate, optimize, and submit applications with the confidence of an ATS-proven resume.
+        {/* Features */}
+        <section id="features" className="scroll-mt-20 border-t border-slate-200 bg-white">
+          <div className="container-page py-20 lg:py-24">
+            <div className="max-w-2xl">
+              <p className="section-title">What you get</p>
+              <h2 className="mt-3 text-3xl font-semibold text-slate-950 sm:text-4xl">
+                A full review, not a vague score.
+              </h2>
+              <p className="mt-4 text-lg text-slate-600">
+                Each report breaks your resume down into the things that actually decide whether it gets read.
               </p>
             </div>
 
-            <div className="relative grid gap-6 md:grid-cols-3">
-              {workflowSteps.map((step) => (
-                <div key={step.step} className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
-                  <div className="text-3xl font-black text-indigo-400 font-mono">{step.step}</div>
-                  <h4 className="mt-4 text-xl font-bold text-white">{step.title}</h4>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-300">{step.copy}</p>
+            <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {features.map(({ icon: Icon, title, copy }) => (
+                <div key={title}>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-indigo-600">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold text-slate-900">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{copy}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Bottom CTA Banner */}
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="rounded-[32px] bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 p-8 sm:p-12 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="space-y-2 text-center md:text-left">
-              <h3 className="text-2xl sm:text-3xl font-extrabold">Ready to transform your job search?</h3>
-              <p className="text-indigo-100 text-sm max-w-xl">
-                Join thousands of candidates and recruiters using AI to match talent with ideal opportunities.
-              </p>
+        {/* How it works */}
+        <section id="how-it-works" className="scroll-mt-20 border-t border-slate-200">
+          <div className="container-page py-20 lg:py-24">
+            <div className="max-w-2xl">
+              <p className="section-title">How it works</p>
+              <h2 className="mt-3 text-3xl font-semibold text-slate-950 sm:text-4xl">Three steps, a few minutes.</h2>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to={isAuthenticated ? "/dashboard" : "/register"}
-                className="rounded-2xl bg-white px-6 py-3 text-sm font-bold text-indigo-700 shadow-lg transition hover:scale-105"
-              >
-                {isAuthenticated ? "Open Workspace" : "Get Started Free"}
+
+            <ol className="mt-14 grid gap-6 md:grid-cols-3">
+              {steps.map(({ icon: Icon, title, copy }, index) => (
+                <li key={title} className="panel !p-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="font-mono text-sm font-medium text-slate-400">0{index + 1}</span>
+                  </div>
+                  <h3 className="mt-6 text-lg font-semibold text-slate-900">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{copy}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Employers */}
+        <section id="employers" className="scroll-mt-20 border-t border-slate-200 bg-white">
+          <div className="container-page grid items-center gap-12 py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
+            <div>
+              <p className="section-title">For employers</p>
+              <h2 className="mt-3 text-3xl font-semibold text-slate-950 sm:text-4xl">
+                See your best applicants first.
+              </h2>
+              <p className="mt-4 text-lg text-slate-600">
+                Post a job and every application arrives scored against it, so you spend your time on the right people.
+              </p>
+              <ul className="mt-8 space-y-3">
+                {employerPoints.map((point) => (
+                  <li key={point} className="flex items-start gap-3 text-[15px] text-slate-700">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                      <Check className="h-3.5 w-3.5" />
+                    </span>
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <Link to={isAuthenticated ? "/dashboard" : "/register"} className="button-secondary mt-8">
+                Create an employer account
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
+
+            <div className="panel !p-0 overflow-hidden" aria-label="Example ranked applicant list">
+              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <ListChecks className="h-4 w-4 text-indigo-600" />
+                  Applicants · Frontend Engineer
+                </div>
+                <span className="text-xs text-slate-500">Sorted by match</span>
+              </div>
+              <ul className="divide-y divide-slate-100">
+                {sampleCandidates.map((candidate) => (
+                  <li key={candidate.name} className="flex items-center gap-4 px-5 py-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+                      {candidate.name.split(" ")[1]}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-slate-900">{candidate.name}</p>
+                      <div className="mt-1.5 h-1.5 w-full max-w-[180px] overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className={`h-full rounded-full ${candidate.score >= 80 ? "bg-emerald-500" : "bg-amber-500"}`}
+                          style={{ width: `${candidate.score}%` }}
+                        />
+                      </div>
+                    </div>
+                    <span className="font-mono text-sm font-semibold text-slate-900">{candidate.score}%</span>
+                    <span
+                      className={
+                        candidate.status === "Shortlisted"
+                          ? "pill-emerald hidden sm:inline-flex"
+                          : "pill hidden sm:inline-flex"
+                      }
+                    >
+                      {candidate.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="container-page py-20">
+          <div className="cta-band flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+            <div
+              className="pointer-events-none absolute inset-0 opacity-60"
+              style={{ background: "radial-gradient(500px 200px at 85% 0%, rgba(99,102,241,.35), transparent 70%)" }}
+              aria-hidden="true"
+            />
+            <div className="relative">
+              <h2 className="text-2xl font-semibold text-white sm:text-3xl">Ready to see your score?</h2>
+              <p className="mt-2 text-slate-400">It's free, and your first report takes about a minute.</p>
+            </div>
+            <Link
+              to={primaryLink}
+              className="relative inline-flex items-center gap-2 rounded-[10px] bg-white px-5 py-3 text-[15px] font-semibold text-slate-900 transition hover:bg-slate-100"
+            >
+              {isAuthenticated ? "Open your workspace" : "Get started free"}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="mx-auto max-w-7xl px-4 pt-12 text-center text-xs text-slate-400 sm:px-6 lg:px-8">
-        <p>© {new Date().getFullYear()} AI Resume Analyzer. Built for Job Seekers and High-Growth Teams.</p>
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="container-page flex flex-col items-start justify-between gap-4 py-8 sm:flex-row sm:items-center">
+          <BrandMark to="/" />
+          <p className="text-sm text-slate-500">© {new Date().getFullYear()} ResumeAI. Built for job seekers and hiring teams.</p>
+        </div>
       </footer>
     </div>
   );

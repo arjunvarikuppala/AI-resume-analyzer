@@ -18,6 +18,7 @@ import {
 
 import { createJob, deleteJob, getJobs, updateJob } from "../services/jobService";
 import { uploadBulkResumes } from "../services/resumeService";
+import PageHeader from "../components/PageHeader";
 import { useAuthStore } from "../stores/authStore";
 
 const EmployerDashboard = () => {
@@ -148,84 +149,55 @@ const EmployerDashboard = () => {
     );
   }
 
-  return (
-    <div className="flex flex-col gap-8 pb-12">
-      {/* Header Banner */}
-      <div className="panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="pill-indigo">
-              <Building2 className="h-3.5 w-3.5" />
-              {user?.companyName || "Employer Portal"}
-            </span>
-            <span className="text-xs text-slate-400 font-medium">
-              {jobs.length} Active {jobs.length === 1 ? "Posting" : "Postings"}
-            </span>
-          </div>
-          <h1 className="mt-2 text-3xl font-extrabold text-slate-900 tracking-tight">
-            Job Postings & Candidate Pipeline
-          </h1>
-        </div>
+  const openCreateModal = () => {
+    setEditingJobId(null);
+    setNewJob({ title: "", description: "", requiredSkills: "", location: "", employmentType: "full-time" });
+    setShowModal(true);
+  };
 
-        <button
-          onClick={() => {
-            setEditingJobId(null);
-            setNewJob({
-              title: "",
-              description: "",
-              requiredSkills: "",
-              location: "",
-              employmentType: "full-time",
-            });
-            setShowModal(true);
-          }}
-          className="button-primary shrink-0"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Post New Job</span>
-        </button>
-      </div>
+  return (
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        eyebrow={user?.companyName || undefined}
+        title="Job postings"
+        description={
+          jobs.length
+            ? `${jobs.length} open ${jobs.length === 1 ? "role" : "roles"}. Applicants are scored against each job automatically.`
+            : "Post a role and every applicant will be scored against it automatically."
+        }
+        actions={
+          <button type="button" onClick={openCreateModal} className="button-primary">
+            <Plus className="h-4 w-4" />
+            Post a job
+          </button>
+        }
+      />
 
       {/* Jobs Grid */}
       {jobs.length === 0 ? (
-        <div className="panel flex flex-col items-center justify-center py-16 text-center shadow-sm">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 mb-3 border border-indigo-100">
-            <Briefcase className="h-7 w-7" />
-          </div>
-          <h3 className="text-xl font-bold text-slate-900">No Job Postings Yet</h3>
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 px-6 py-16 text-center">
+          <Briefcase className="h-8 w-8 text-slate-400" aria-hidden="true" />
+          <h3 className="mt-4 text-base font-semibold text-slate-900">No job postings yet</h3>
           <p className="mt-1 max-w-sm text-sm text-slate-500">
-            Create your first job listing to start receiving candidates and running bulk ATS matching.
+            Create your first posting to start receiving ranked applicants.
           </p>
-          <button
-            onClick={() => {
-              setEditingJobId(null);
-              setNewJob({
-                title: "",
-                description: "",
-                requiredSkills: "",
-                location: "",
-                employmentType: "full-time",
-              });
-              setShowModal(true);
-            }}
-            className="button-primary mt-5"
-          >
+          <button type="button" onClick={openCreateModal} className="button-primary mt-6">
             <Plus className="h-4 w-4" />
-            <span>Create Your First Job</span>
+            Post your first job
           </button>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {jobs.map((job) => (
             <div
               key={job._id}
-              className="panel flex flex-col justify-between shadow-sm hover:border-indigo-300 hover:shadow-md transition-all duration-200"
+              className="panel-interactive flex flex-col justify-between !p-6"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900">{job.title}</h3>
-                    <div className="mt-1 flex items-center gap-2 text-xs font-semibold text-slate-500">
+                  <div className="min-w-0">
+                    <h3 className="text-base font-semibold capitalize text-slate-900">{job.title}</h3>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
                       <span className="capitalize">{job.employmentType}</span>
                       <span>•</span>
                       <span className="flex items-center gap-1">
@@ -239,38 +211,40 @@ const EmployerDashboard = () => {
                     <button
                       onClick={() => handleEditClick(job)}
                       className="rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
-                      title="Edit Job"
+                      title="Edit job"
+                      aria-label={`Edit ${job.title}`}
                     >
                       <Edit3 className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => handleDeleteJob(job._id)}
                       className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                      title="Delete Job"
+                      title="Delete job"
+                      aria-label={`Delete ${job.title}`}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
 
-                <p className="mt-3 text-xs leading-relaxed text-slate-600 line-clamp-3">
+                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">
                   {job.description}
                 </p>
               </div>
 
-              <div className="mt-5 space-y-4 border-t border-slate-100 pt-4">
+              <div className="mt-5 space-y-4">
                 <div className="flex flex-wrap gap-1.5">
                   {Array.isArray(job.requiredSkills) &&
                     job.requiredSkills.slice(0, 4).map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700"
+                        className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700"
                       >
                         {skill}
                       </span>
                     ))}
                   {Array.isArray(job.requiredSkills) && job.requiredSkills.length > 4 && (
-                    <span className="inline-flex rounded-lg bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-400">
+                    <span className="inline-flex px-1 py-0.5 text-xs text-slate-400">
                       +{job.requiredSkills.length - 4} more
                     </span>
                   )}
@@ -283,10 +257,10 @@ const EmployerDashboard = () => {
                     setBulkResults(null);
                     setBulkFiles([]);
                   }}
-                  className="button-secondary w-full !text-xs font-bold"
+                  className="button-secondary w-full"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-                  <span>Bulk Match Resumes</span>
+                  <Sparkles className="h-4 w-4 text-indigo-600" />
+                  <span>Score resumes in bulk</span>
                 </button>
               </div>
             </div>
@@ -301,7 +275,7 @@ const EmployerDashboard = () => {
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <span className="pill-indigo !text-[10px]">Job Management</span>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+                <h2 className="mt-1 text-2xl font-semibold text-slate-900">
                   {editingJobId ? "Edit Job Posting" : "Create New Job Posting"}
                 </h2>
               </div>
@@ -415,7 +389,7 @@ const EmployerDashboard = () => {
                   <Sparkles className="h-3 w-3" />
                   AI Bulk Candidate Screening
                 </span>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+                <h2 className="mt-1 text-2xl font-semibold text-slate-900">
                   Bulk Resume Matching
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -543,7 +517,7 @@ const EmployerDashboard = () => {
                         <tbody className="divide-y divide-slate-100">
                           {bulkResults.successful.map((result, index) => (
                             <tr key={index} className="hover:bg-slate-50 transition-colors">
-                              <td className="p-3 font-extrabold text-slate-900">#{index + 1}</td>
+                              <td className="p-3 font-semibold text-slate-900">#{index + 1}</td>
                               <td className="p-3 font-medium text-slate-800">{result.fileName}</td>
                               <td className="p-3">
                                 <span

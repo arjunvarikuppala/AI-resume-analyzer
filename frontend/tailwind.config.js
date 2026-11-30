@@ -3,6 +3,10 @@ export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["Geist", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        mono: ["Geist Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      },
       colors: {
         ink: "#0f172a",
         navy: {
@@ -20,6 +24,7 @@ export default {
         mint: "#10b981",
       },
       boxShadow: {
+        xs: "0 1px 2px 0 rgba(15, 23, 42, 0.04)",
         soft: "0 20px 45px -10px rgba(15, 23, 42, 0.08)",
         glass: "0 8px 32px 0 rgba(31, 38, 135, 0.07)",
         glow: "0 0 30px -5px rgba(99, 102, 241, 0.25)",

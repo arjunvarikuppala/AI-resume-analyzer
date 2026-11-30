@@ -20,6 +20,7 @@ import {
 import AnalyzingOverlay from "../components/AnalyzingOverlay";
 import { applyToJob, getEmployeeApplications } from "../services/applicationService";
 import { getJobs } from "../services/jobService";
+import PageHeader from "../components/PageHeader";
 import { useAuthStore } from "../stores/authStore";
 import { useResumeStore } from "../stores/resumeStore";
 
@@ -149,103 +150,82 @@ const JobsPage = () => {
     <div className="flex flex-col gap-8 pb-12">
       <AnalyzingOverlay />
 
-      {/* Header Banner */}
-      <div className="panel flex flex-col justify-between gap-5 shadow-sm">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="pill-indigo">
-              <Briefcase className="h-3.5 w-3.5" />
-              Career Board
-            </span>
-            <span className="text-xs text-slate-400 font-medium">
-              {jobs.length} Available {jobs.length === 1 ? "Role" : "Roles"}
-            </span>
-          </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            Browse Opportunities & Check ATS Fit
-          </h1>
-          <p className="text-sm leading-relaxed text-slate-600 max-w-2xl">
-            Upload your resume or apply directly with your active resume. Our AI automatically evaluates your ATS compatibility score and semantic fit for every role.
-          </p>
-        </div>
+      <PageHeader
+        title="Jobs"
+        description="Open roles from employers on ResumeAI. Check how well your resume fits before you apply."
+      />
 
-        {/* Search Bar */}
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
-            type="text"
-            className="field pl-11"
-            placeholder="Search by job title, skill (e.g. React, Python), or location..."
+            type="search"
+            aria-label="Search jobs"
+            className="field !pl-9"
+            placeholder="Search title, skill or location…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
 
-        {/* Active Resume Quick Bar */}
         {latestResume ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 text-xs font-medium text-slate-700">
-            <div className="flex items-center gap-2.5">
-              <FileCheck className="h-4 w-4 text-indigo-600 shrink-0" />
-              <span>
-                Active Resume: <strong className="text-slate-900">{latestResume.fileName}</strong>
-              </span>
-              <span className="pill !text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200">
-                ATS Score: {latestResume.atsScore || latestResume.score}%
-              </span>
-            </div>
+          <div className="flex min-w-0 items-center gap-2 text-sm text-slate-600">
+            <FileCheck className="h-4 w-4 shrink-0 text-indigo-600" />
+            <span className="truncate">
+              Applying with <span className="font-medium text-slate-900">{latestResume.fileName}</span>
+            </span>
+            <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-700">
+              {latestResume.atsScore || latestResume.score}
+            </span>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-xs font-medium text-amber-900">
-            <div className="flex items-center gap-2.5">
-              <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
-              <span>No active resume uploaded yet. You can upload a resume right when applying to test your ATS score!</span>
-            </div>
-          </div>
+          <p className="flex items-center gap-2 text-sm text-slate-500">
+            <AlertCircle className="h-4 w-4 shrink-0 text-amber-500" />
+            No resume yet — you can upload one when you apply.
+          </p>
         )}
       </div>
 
       {/* Job Grid */}
       {filteredJobs.length === 0 ? (
-        <div className="panel flex flex-col items-center justify-center py-16 text-center shadow-sm">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 mb-3">
-            <Briefcase className="h-7 w-7" />
-          </div>
-          <h3 className="text-xl font-bold text-slate-900">
-            {searchQuery ? "No Matching Roles Found" : "No Job Postings Yet"}
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 px-6 py-16 text-center">
+          <Briefcase className="h-8 w-8 text-slate-400" aria-hidden="true" />
+          <h3 className="mt-4 text-base font-semibold text-slate-900">
+            {searchQuery ? "No roles match your search" : "No open roles yet"}
           </h3>
           <p className="mt-1 max-w-sm text-sm text-slate-500">
             {searchQuery
-              ? "Try broadening your search query or check back soon."
-              : "Check back soon as new employers post opportunities."}
+              ? "Try a different title, skill or location."
+              : "New roles appear here as soon as employers post them."}
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {filteredJobs.map((job) => (
             <div
               key={job._id}
-              className="panel flex flex-col justify-between shadow-sm hover:border-indigo-300 hover:shadow-md transition-all duration-200"
+              className="panel-interactive flex flex-col justify-between !p-6"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900">{job.title}</h3>
-                    <div className="mt-1 flex items-center gap-2 text-xs font-semibold text-slate-500">
+                    <h3 className="text-base font-semibold capitalize text-slate-900">{job.title}</h3>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
                       <span className="capitalize">{job.employmentType}</span>
-                      <span>•</span>
+                      <span aria-hidden="true">·</span>
                       <span className="flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
+                        <MapPin className="h-3.5 w-3.5" />
                         {job.location}
                       </span>
                     </div>
                   </div>
 
-                  <span className="pill !text-[10px] uppercase tracking-wider font-bold">
-                    {job.employerId?.companyName || "Employer"}
-                  </span>
+                  {job.employerId?.companyName ? (
+                    <span className="pill shrink-0">{job.employerId.companyName}</span>
+                  ) : null}
                 </div>
 
-                <p className="mt-3 text-xs leading-relaxed text-slate-600 line-clamp-3">
+                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">
                   {job.description}
                 </p>
 
@@ -254,7 +234,7 @@ const JobsPage = () => {
                     job.requiredSkills.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700"
+                        className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700"
                       >
                         {skill}
                       </span>
@@ -262,30 +242,30 @@ const JobsPage = () => {
                 </div>
               </div>
 
-              <div className="mt-6 border-t border-slate-100 pt-4">
+              <div className="mt-6">
                 {(() => {
                   const status = applicationStatusMap[job._id];
                   if (status === "shortlisted") {
                     return (
-                      <div className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 py-2.5 text-xs font-bold text-emerald-700">
+                      <div className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50 py-2.5 text-sm font-medium text-emerald-700">
                         <CheckCircle2 className="h-4 w-4" />
-                        <span>Shortlisted for Interview 🎉</span>
+                        <span>Shortlisted</span>
                       </div>
                     );
                   }
                   if (status === "rejected") {
                     return (
-                      <div className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-50 border border-slate-200 py-2.5 text-xs font-bold text-slate-500">
+                      <div className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-slate-200 bg-slate-50 py-2.5 text-sm font-medium text-slate-500">
                         <XCircle className="h-4 w-4" />
-                        <span>Application Not Selected</span>
+                        <span>Not selected</span>
                       </div>
                     );
                   }
                   if (status === "applied") {
                     return (
-                      <div className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 border border-indigo-200 py-2.5 text-xs font-bold text-indigo-700">
+                      <div className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-indigo-100 bg-indigo-50 py-2.5 text-sm font-medium text-indigo-700">
                         <CheckCircle2 className="h-4 w-4" />
-                        <span>Application Submitted</span>
+                        <span>Applied</span>
                       </div>
                     );
                   }
@@ -295,8 +275,7 @@ const JobsPage = () => {
                       onClick={() => handleOpenApplyModal(job)}
                       className="button-primary w-full flex items-center justify-center gap-2"
                     >
-                      <Sparkles className="h-4 w-4" />
-                      <span>Check ATS Fit & Apply</span>
+                      <span>Check fit & apply</span>
                       <ArrowRight className="h-4 w-4" />
                     </button>
                   );
@@ -309,27 +288,25 @@ const JobsPage = () => {
 
       {/* Apply & Check ATS Modal */}
       {selectedJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm overflow-y-auto">
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-[28px] bg-white p-5 md:p-8 shadow-2xl my-auto animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="apply-title">
+          <div className="animate-fadeIn my-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             {/* Modal Header */}
             <div className="flex items-start justify-between pb-4 border-b border-slate-100">
               <div>
-                <span className="pill-indigo !text-[10px]">
-                  <Sparkles className="h-3 w-3" />
-                  ATS Match & Job Application
-                </span>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+                <p className="eyebrow">Apply</p>
+                <h2 id="apply-title" className="mt-1 text-xl font-semibold capitalize text-slate-900">
                   {selectedJob.title}
                 </h2>
-                <div className="flex items-center gap-2 mt-1 text-xs text-slate-500 font-medium">
-                  <span>{selectedJob.employerId?.companyName || "Employer"}</span>
-                  <span>•</span>
+                <div className="mt-1 flex items-center gap-2 text-sm text-slate-500">
+                  {selectedJob.employerId?.companyName ? <span>{selectedJob.employerId.companyName}</span> : null}
+                  {selectedJob.employerId?.companyName ? <span aria-hidden="true">·</span> : null}
                   <span>{selectedJob.location}</span>
                 </div>
               </div>
               <button
                 onClick={handleCloseModal}
-                className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                aria-label="Close"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -346,7 +323,7 @@ const JobsPage = () => {
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-900">{latestResume.fileName}</p>
-                        <p className="text-[11px] text-slate-500">Your currently active resume</p>
+                        <p className="text-xs text-slate-500">Your latest resume</p>
                       </div>
                     </div>
                     <div className="text-right">
@@ -362,11 +339,11 @@ const JobsPage = () => {
                     className="button-primary w-full mt-4"
                   >
                     {applying ? (
-                      <span>Submitting Application...</span>
+                      <span>Submitting…</span>
                     ) : (
                       <>
                         <CheckCircle2 className="h-4 w-4" />
-                        <span>Apply with Active Resume</span>
+                        <span>Apply with this resume</span>
                       </>
                     )}
                   </button>
@@ -380,7 +357,7 @@ const JobsPage = () => {
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                       <span className="text-xs font-bold text-emerald-900">
-                        Resume Analyzed & Matched!
+                        Resume checked
                       </span>
                     </div>
                     <span className="text-xs font-medium text-slate-500">{tempResume.fileName}</span>
@@ -392,7 +369,7 @@ const JobsPage = () => {
                         <Award className="h-3.5 w-3.5" />
                         <span>ATS Score</span>
                       </div>
-                      <p className="text-2xl font-extrabold text-slate-900 mt-1">
+                      <p className="text-2xl font-semibold text-slate-900 mt-1">
                         {tempResume.atsScore || tempResume.score}%
                       </p>
                     </div>
@@ -402,7 +379,7 @@ const JobsPage = () => {
                         <Target className="h-3.5 w-3.5" />
                         <span>Job Match</span>
                       </div>
-                      <p className="text-2xl font-extrabold text-slate-900 mt-1">
+                      <p className="text-2xl font-semibold text-slate-900 mt-1">
                         {tempResume.jobMatchScore}%
                       </p>
                     </div>
@@ -424,7 +401,7 @@ const JobsPage = () => {
                     ) : (
                       <>
                         <CheckCircle2 className="h-4 w-4" />
-                        <span>Submit Application with Checked Resume</span>
+                        <span>Apply with this resume</span>
                       </>
                     )}
                   </button>
@@ -432,7 +409,7 @@ const JobsPage = () => {
               )}
 
               {/* Option B: Upload New Resume for ATS Check */}
-              <div className="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center bg-slate-50/50 hover:border-indigo-300 transition-colors">
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-6 text-center transition-colors hover:border-indigo-400">
                 <input
                   type="file"
                   accept=".pdf,.docx"
@@ -446,11 +423,11 @@ const JobsPage = () => {
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 mb-2 border border-indigo-100">
                     <Upload className="h-5 w-5" />
                   </div>
-                  <span className="text-sm font-bold text-slate-900">
-                    {newFile ? newFile.name : "Upload a New Resume to Check ATS Score"}
+                  <span className="text-sm font-medium text-slate-900">
+                    {newFile ? newFile.name : "Or upload a different resume"}
                   </span>
                   <span className="text-xs text-slate-500 mt-1">
-                    Upload PDF or DOCX file to test fit for this specific job description
+                    PDF or DOCX. We'll score it against this job before you apply.
                   </span>
                 </label>
 
@@ -463,11 +440,11 @@ const JobsPage = () => {
                       className="button-secondary !py-2 !px-4 !text-xs font-bold"
                     >
                       {analyzingResume ? (
-                        <span>Evaluating ATS Score...</span>
+                        <span>Checking…</span>
                       ) : (
                         <>
                           <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-                          <span>Check ATS Score & Job Fit</span>
+                          <span>Check fit for this job</span>
                         </>
                       )}
                     </button>

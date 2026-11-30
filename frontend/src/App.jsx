@@ -19,7 +19,7 @@ const ProtectedLayout = () => (
   <ProtectedRoute>
     <div className="min-h-screen">
       <Navbar />
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+      <main className="container-page flex flex-col gap-6 pb-16 pt-8">
         <Outlet />
       </main>
     </div>

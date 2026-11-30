@@ -1,159 +1,115 @@
-import { useState } from "react";
-import { 
-  Sparkles, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Target, 
-  FileText, 
-  Layers, 
-  TrendingUp, 
-  BrainCircuit, 
-  Check, 
-  ArrowRight 
-} from "lucide-react";
+import { FileText, Plus, Sparkles } from "lucide-react";
 
-const previewTabs = [
-  { id: "score", label: "Executive Score" },
-  { id: "ats", label: "ATS Keywords" },
-  { id: "writing", label: "Impact Fixes" },
+// Static example report shown on the landing page. Values are illustrative.
+const breakdown = [
+  { label: "Structure", value: 92 },
+  { label: "Keywords", value: 78 },
+  { label: "Impact", value: 71 },
+  { label: "Writing", value: 88 },
 ];
 
-const ProductPreviewCard = ({ compact = false }) => {
-  const [activeTab, setActiveTab] = useState("score");
+const missingKeywords = ["CI/CD", "System design", "Kubernetes"];
+
+const scoreColor = (value) => (value >= 85 ? "bg-emerald-500" : value >= 70 ? "bg-indigo-500" : "bg-amber-500");
+
+export const ScoreRing = ({ value, size = 112, stroke = 10, label = "ATS score" }) => {
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.max(0, Math.min(100, Number(value) || 0));
+  const color = clamped >= 80 ? "#10b981" : clamped >= 60 ? "#6366f1" : "#f59e0b";
 
   return (
-    <section className="relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-white/90 p-6 shadow-2xl backdrop-blur-xl transition hover:shadow-indigo-500/10 lg:p-8">
-      {/* Decorative gradient blur */}
-      <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gradient-to-br from-indigo-400/20 to-violet-400/20 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-gradient-to-tr from-emerald-400/15 to-sky-400/15 blur-3xl pointer-events-none" />
-
-      {/* Top Bar simulating a modern macOS / SaaS window */}
-      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-2">
-          <div className="h-3 w-3 rounded-full bg-rose-400/80" />
-          <div className="h-3 w-3 rounded-full bg-amber-400/80" />
-          <div className="h-3 w-3 rounded-full bg-emerald-400/80" />
-          <span className="ml-2 font-mono text-xs text-slate-400 font-semibold">senior_fullstack_resume.pdf</span>
-        </div>
-
-        <div className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200/60">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span>AI Audit Complete</span>
-        </div>
-      </div>
-
-      {/* Interactive Tab Switcher */}
-      <div className="mt-5 flex items-center gap-2 rounded-2xl bg-slate-100/80 p-1.5 border border-slate-200/60">
-        {previewTabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 rounded-xl py-2 text-xs font-bold transition ${
-              activeTab === tab.id
-                ? "bg-white text-indigo-700 shadow-sm"
-                : "text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Tab Content */}
-      <div className="mt-6">
-        {activeTab === "score" && (
-          <div className="space-y-5 animate-fadeIn">
-            {/* Score Cards Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-3.5 text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Overall</span>
-                <p className="mt-1 text-3xl font-black text-indigo-900">88<span className="text-xs text-indigo-500 font-medium">/100</span></p>
-              </div>
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-3.5 text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">ATS Pass</span>
-                <p className="mt-1 text-3xl font-black text-emerald-900">92<span className="text-xs text-emerald-500 font-medium">%</span></p>
-              </div>
-              <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-3.5 text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700">Formatting</span>
-                <p className="mt-1 text-3xl font-black text-sky-900">95<span className="text-xs text-sky-500 font-medium">%</span></p>
-              </div>
-              <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-3.5 text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Impact</span>
-                <p className="mt-1 text-3xl font-black text-amber-900">74<span className="text-xs text-amber-500 font-medium">%</span></p>
-              </div>
-            </div>
-
-            {/* Quick Summary list */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                <Sparkles className="h-4 w-4 text-indigo-600" />
-                <span>AI Executive Feedback:</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Resume has strong technical coverage with React, Node.js, and AWS. Quantifying performance metrics in your recent role will push score past 95+.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {activeTab === "ats" && (
-          <div className="space-y-4 animate-fadeIn">
-            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-4">
-              <span className="text-xs font-bold text-emerald-900 flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Detected ATS Keywords (Matched 14/16)
-              </span>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {["TypeScript", "React 19", "Microservices", "Docker", "REST API", "Tailwind CSS", "MongoDB"].map((kw) => (
-                  <span key={kw} className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200/80 shadow-xs">
-                    ✓ {kw}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4">
-              <span className="text-xs font-bold text-amber-900 flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-600" /> Recommended Keywords to Add
-              </span>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {["CI/CD Pipelines", "System Design", "Kubernetes"].map((kw) => (
-                  <span key={kw} className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-amber-800 border border-amber-200/80 shadow-xs">
-                    + {kw}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTab === "writing" && (
-          <div className="space-y-3 animate-fadeIn text-xs">
-            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-1.5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">Weak Bullet</span>
-                <span className="text-slate-400">Before</span>
-              </div>
-              <p className="text-slate-500 line-through">"Responsible for building frontend features and fixing bugs."</p>
-              
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">AI Improved</span>
-                <span className="text-emerald-600 font-bold">High Impact</span>
-              </div>
-              <p className="text-slate-800 font-medium">"Architected 12+ responsive React workflows, slashing page load times by 38% for 45k monthly active users."</p>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Footer Pill / Guarantee */}
-      <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
-        <span className="flex items-center gap-1.5 font-medium">
-          <BrainCircuit className="h-4 w-4 text-indigo-600" /> Powered by Gemini Flash 1.5 AI
+    <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`${label}: ${clamped} out of 100`}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#eef0f4" strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - clamped / 100)}
+          style={{ transition: "stroke-dashoffset 600ms ease-out" }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="font-mono text-3xl font-semibold tracking-tight text-slate-950" style={{ fontSize: size * 0.27 }}>
+          {clamped}
         </span>
-        <span className="font-semibold text-indigo-600">Takes &lt; 5 seconds</span>
+        <span className="text-[11px] font-medium text-slate-500">/ 100</span>
       </div>
-    </section>
+    </div>
   );
 };
+
+const ProductPreviewCard = () => (
+  <div className="relative">
+    <div
+      className="pointer-events-none absolute -inset-6 -z-10 rounded-[32px] opacity-70 blur-2xl"
+      style={{ background: "radial-gradient(60% 60% at 70% 20%, rgba(99,102,241,.18), transparent 70%)" }}
+      aria-hidden="true"
+    />
+
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_-20px_rgba(15,23,42,0.25)]">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 px-5 py-3">
+        <div className="flex min-w-0 items-center gap-2 text-sm text-slate-600">
+          <FileText className="h-4 w-4 shrink-0 text-slate-400" />
+          <span className="truncate font-medium">frontend_engineer_resume.pdf</span>
+        </div>
+        <span className="pill-emerald shrink-0">Example report</span>
+      </div>
+
+      <div className="p-5 sm:p-6">
+        <div className="flex items-center gap-6">
+          <ScoreRing value={84} />
+          <div className="min-w-0 flex-1 space-y-3">
+            {breakdown.map((item) => (
+              <div key={item.label}>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-slate-600">{item.label}</span>
+                  <span className="font-mono font-semibold text-slate-900">{item.value}</span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className={`h-full rounded-full ${scoreColor(item.value)}`} style={{ width: `${item.value}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6 border-t border-slate-100 pt-5">
+          <p className="eyebrow">Missing keywords</p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {missingKeywords.map((keyword) => (
+              <span
+                key={keyword}
+                className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800"
+              >
+                <Plus className="h-3 w-3" />
+                {keyword}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-indigo-700">
+            <Sparkles className="h-3.5 w-3.5" />
+            Suggested rewrite
+          </div>
+          <p className="mt-2 text-sm text-slate-400 line-through decoration-slate-300">
+            Responsible for building frontend features.
+          </p>
+          <p className="mt-1 text-sm font-medium text-slate-800">
+            Shipped 12 React features that cut page load time by 38% for 45k monthly users.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+);
 
 export default ProductPreviewCard;

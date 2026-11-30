@@ -75,32 +75,34 @@ const ResumeUploadPanel = () => {
   };
 
   return (
-    <form className="panel flex flex-col gap-6 shadow-sm" onSubmit={handleSubmit}>
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-100">
+    <form className="panel flex flex-col gap-5" onSubmit={handleSubmit}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="pill-indigo">
-            <Sparkles className="h-3.5 w-3.5" />
-            AI Resume Scanner
-          </span>
-          <h2 className="mt-2 text-2xl font-extrabold text-slate-900 tracking-tight">
-            Analyze a new resume version
-          </h2>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="pill">PDF</span>
-          <span className="pill">DOCX</span>
-          <span className="pill !bg-slate-100/60 !text-slate-500">Max 5MB</span>
+          <h2 className="text-lg font-semibold text-slate-900">Upload a resume</h2>
+          <p className="mt-1 text-sm text-slate-500">PDF or Word (.docx), up to 5 MB.</p>
         </div>
       </div>
 
       {/* Drag and Drop Zone */}
       <div
-        className={`relative flex flex-col items-center justify-center rounded-[22px] border-2 border-dashed p-8 text-center transition-all duration-300 ${
+        role={selectedFile ? undefined : "button"}
+        tabIndex={selectedFile ? undefined : 0}
+        aria-label={selectedFile ? undefined : "Choose a resume file to upload"}
+        onClick={() => {
+          if (!selectedFile) inputRef.current?.click();
+        }}
+        onKeyDown={(event) => {
+          if (!selectedFile && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        className={`relative flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-10 text-center transition-colors ${
           dragging
-            ? "border-indigo-500 bg-indigo-50/50 scale-[0.99]"
+            ? "border-indigo-500 bg-indigo-50/60"
             : selectedFile
-            ? "border-emerald-300 bg-emerald-50/20"
-            : "border-slate-200 bg-slate-50/50 hover:border-indigo-300 hover:bg-slate-50/80"
+            ? "border-emerald-300 bg-emerald-50/40"
+            : "cursor-pointer border-slate-300 bg-slate-50/60 hover:border-indigo-400 hover:bg-indigo-50/30"
         }`}
         onDragOver={(event) => {
           event.preventDefault();
@@ -123,13 +125,13 @@ const ResumeUploadPanel = () => {
 
         {selectedFile ? (
           <div className="flex flex-col items-center gap-3">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 shadow-sm">
-              <FileText className="h-7 w-7" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+              <FileText className="h-5 w-5" />
             </div>
             <div className="text-center">
-              <p className="text-base font-bold text-slate-900">{selectedFile.name}</p>
+              <p className="max-w-xs truncate text-sm font-semibold text-slate-900 sm:max-w-md">{selectedFile.name}</p>
               <p className="text-xs text-slate-500 mt-0.5">
-                {(selectedFile.size / 1024).toFixed(1)} KB • Ready for analysis
+                {(selectedFile.size / 1024).toFixed(1)} KB · Ready to analyze
               </p>
             </div>
             <button
@@ -138,45 +140,39 @@ const ResumeUploadPanel = () => {
                 setSelectedFile(null);
                 if (inputRef.current) inputRef.current.value = "";
               }}
-              className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+              className="mt-1 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
             >
               <X className="h-3.5 w-3.5" /> Remove file
             </button>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-sm border border-indigo-100">
-              <Upload className="h-6 w-6" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-indigo-600 shadow-xs">
+              <Upload className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-base font-bold text-slate-900">
-                Drag and drop your resume here, or{" "}
-                <button
-                  type="button"
-                  onClick={() => inputRef.current?.click()}
-                  className="text-indigo-600 hover:text-indigo-700 underline underline-offset-4"
-                >
-                  browse files
-                </button>
+              <p className="text-sm font-medium text-slate-900">
+                <span className="font-semibold text-indigo-600">Click to upload</span> or drag and drop
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Supports Adobe PDF and Microsoft Word (.docx) formats
-              </p>
+              <p className="mt-1 text-xs text-slate-500">PDF or DOCX, max 5 MB</p>
             </div>
           </div>
         )}
       </div>
 
       {/* Target Job Description Accordion (Optional Tailoring) */}
-      <div className="rounded-2xl border border-slate-200/90 bg-slate-50/50 overflow-hidden transition-all">
+      <div className="overflow-hidden rounded-xl border border-slate-200">
         <button
           type="button"
           onClick={() => setShowJobDesc(!showJobDesc)}
-          className="flex w-full items-center justify-between px-5 py-3.5 text-left text-sm font-bold text-slate-700 hover:bg-slate-100/70 transition-colors"
+          aria-expanded={showJobDesc}
+          className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
         >
           <div className="flex items-center gap-2.5">
-            <Briefcase className="h-4 w-4 text-indigo-600" />
-            <span>Tailor against a Target Job Description (Optional)</span>
+            <Briefcase className="h-4 w-4 text-slate-400" />
+            <span>
+              Compare with a job description <span className="font-normal text-slate-400">(optional)</span>
+            </span>
           </div>
           {showJobDesc ? (
             <ChevronUp className="h-4 w-4 text-slate-400" />
@@ -186,13 +182,13 @@ const ResumeUploadPanel = () => {
         </button>
 
         {showJobDesc && (
-          <div className="border-t border-slate-200/80 p-5 bg-white space-y-2">
+          <div className="space-y-2 border-t border-slate-200 bg-slate-50/50 p-4">
             <p className="text-xs text-slate-500">
-              Paste the target job description or requirements below. The AI will evaluate keyword match percentage, missing skills, and provide custom tailoring tips.
+              Paste the job post. You'll get a match score, the skills it asks for that you're missing, and tips to tailor your resume.
             </p>
             <textarea
-              className="field min-h-[110px] text-xs font-mono"
-              placeholder="Paste job description, required qualifications, and key responsibilities here..."
+              className="field min-h-[120px]"
+              placeholder="Paste the job description here…"
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
             />
@@ -207,13 +203,13 @@ const ResumeUploadPanel = () => {
         </div>
       ) : null}
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-slate-100">
-        <p className="text-xs text-slate-500 text-center sm:text-left">
-          Powered by Google Gemini 2.5/3.0 AI for rigorous ATS and grammar evaluation.
+      <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+        <p className="text-center text-xs text-slate-500 sm:text-left">
+          Analysis usually takes under a minute. Reports are saved to your history.
         </p>
         <button
           type="submit"
-          className="button-primary w-full sm:w-auto px-8"
+          className="button-primary w-full sm:w-auto"
           disabled={loading || !selectedFile}
         >
           {loading ? (
@@ -222,12 +218,12 @@ const ResumeUploadPanel = () => {
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
               </svg>
-              <span>Analyzing Resume...</span>
+              <span>Analyzing…</span>
             </>
           ) : (
             <>
               <Sparkles className="h-4 w-4" />
-              <span>Upload & Analyze</span>
+              <span>Analyze resume</span>
             </>
           )}
         </button>

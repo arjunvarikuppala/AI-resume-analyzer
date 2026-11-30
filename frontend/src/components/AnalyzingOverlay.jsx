@@ -2,11 +2,11 @@ import { useEffect, useState, useRef } from "react";
 import { useResumeStore } from "../stores/resumeStore";
 
 const STATUS_MESSAGES = [
-  { threshold: 0, text: "Uploading resume document..." },
-  { threshold: 15, text: "Parsing text & layout structure..." },
-  { threshold: 40, text: "Identifying key sections & credentials..." },
-  { threshold: 65, text: "Evaluating skills against ATS standards..." },
-  { threshold: 85, text: "Synthesizing scores & recommendations..." },
+  { threshold: 0, text: "Uploading your file..." },
+  { threshold: 15, text: "Reading text and layout..." },
+  { threshold: 40, text: "Finding sections and skills..." },
+  { threshold: 65, text: "Checking against ATS criteria..." },
+  { threshold: 85, text: "Writing your recommendations..." },
   { threshold: 98, text: "Finalizing report..." }
 ];
 
@@ -108,111 +108,83 @@ const AnalyzingOverlay = () => {
   }
 
   if (progress >= 98 && !apiCompleted) {
-    activeMessage = "Compiling recommendations... almost ready...";
+    activeMessage = "Almost there…";
   } else if (progress >= 100) {
     const scoreVal = latestResume?.atsScore;
     activeMessage = scoreVal !== undefined
-      ? `Analysis complete! ATS Score: ${scoreVal}%`
-      : "Analysis complete! Loading dashboard...";
+      ? `ATS score: ${scoreVal} out of 100`
+      : "Opening your report…";
   }
 
-  // SVG parameters for radial progress circle
-  const radius = 80;
-  const strokeWidth = 8;
+  const radius = 52;
+  const strokeWidth = 6;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (Math.min(progress, 100) / 100) * circumference;
+  const done = progress >= 100;
+  const steps = STATUS_MESSAGES.slice(0, 5);
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 text-white overflow-hidden"
-      style={{ backgroundColor: "#102033" }}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-6 backdrop-blur-sm"
+      role="status"
+      aria-live="polite"
     >
-      <style>{`
-        @keyframes pulse-glow {
-          0%, 100% { opacity: 0.2; transform: scale(1); }
-          50% { opacity: 0.45; transform: scale(1.08); }
-        }
-        .bg-glow {
-          position: absolute;
-          width: 450px;
-          height: 450px;
-          border-radius: 9999px;
-          background: radial-gradient(circle, rgba(143, 214, 196, 0.18) 0%, transparent 70%);
-          filter: blur(25px);
-          animation: pulse-glow 4s ease-in-out infinite;
-          pointer-events: none;
-        }
-      `}</style>
-
-      {/* Subtle ambient glowing background aura */}
-      <div className="bg-glow" />
-
-      <div className="flex flex-col items-center gap-8 relative z-10">
-        
-        {/* Radial progress ring container */}
-        <div className="relative flex items-center justify-center">
-          <svg className="h-[200px] w-[200px] -rotate-90">
-            {/* Background tracking track circle */}
+      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-2xl">
+        <div className="relative mx-auto flex h-[120px] w-[120px] items-center justify-center">
+          <svg className="h-[120px] w-[120px] -rotate-90" aria-hidden="true">
+            <circle cx="60" cy="60" r={radius} stroke="#eef0f4" strokeWidth={strokeWidth} fill="transparent" />
             <circle
-              cx="100"
-              cy="100"
+              cx="60"
+              cy="60"
               r={radius}
-              className="stroke-white/10"
-              strokeWidth={strokeWidth}
-              fill="transparent"
-            />
-            {/* Active glowing progress circle */}
-            <circle
-              cx="100"
-              cy="100"
-              r={radius}
-              className="stroke-mint transition-all duration-100 ease-out"
+              stroke={done ? "#10b981" : "#4f46e5"}
               strokeWidth={strokeWidth}
               fill="transparent"
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}
               strokeLinecap="round"
-              style={{
-                stroke: "#8fd6c4",
-                filter: "drop-shadow(0px 0px 8px rgba(143, 214, 196, 0.75))",
-              }}
+              style={{ transition: "stroke-dashoffset 120ms ease-out, stroke 200ms" }}
             />
           </svg>
-
-          {/* Central progress numbers / checkmark icon */}
-          <div className="absolute flex flex-col items-center justify-center">
-            {progress < 100 ? (
-              <>
-                <span className="text-4xl font-bold tracking-tight text-white font-display">
-                  {Math.round(progress)}%
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mt-1">
-                  Analyzing
-                </span>
-              </>
-            ) : (
-              <div className="flex flex-col items-center animate-pulse">
-                <span className="text-4xl font-extrabold tracking-tight text-[#8fd6c4] font-display">
-                  {latestResume?.atsScore !== undefined ? `${latestResume.atsScore}%` : "100%"}
-                </span>
-                <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400 mt-1">
-                  ATS Score
-                </span>
-              </div>
-            )}
+          <div className="absolute flex flex-col items-center">
+            <span className="font-mono text-3xl font-semibold tracking-tight text-slate-950">
+              {done && latestResume?.atsScore !== undefined ? latestResume.atsScore : `${Math.round(progress)}%`}
+            </span>
+            <span className="mt-0.5 text-xs text-slate-500">{done ? "ATS score" : "Analyzing"}</span>
           </div>
         </div>
 
-        {/* Assessment titles & dynamic helper subtitles */}
-        <div className="text-center space-y-2">
-          <h2 className="text-2xl font-bold text-white font-display tracking-tight">
-            {progress < 100 ? "AI Assessment in Progress" : "Success!"}
-          </h2>
-          <p className="text-sm font-semibold text-[#8fd6c4] animate-pulse transition-all duration-300">
-            {activeMessage}
-          </p>
-        </div>
+        <h2 className="mt-6 text-lg font-semibold text-slate-950">
+          {done ? "Your report is ready" : "Analyzing your resume"}
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">{activeMessage}</p>
 
+        <ol className="mt-6 space-y-2 text-left">
+          {steps.map((step, index) => {
+            const next = steps[index + 1]?.threshold ?? 100;
+            const complete = progress >= next;
+            const active = !complete && progress >= step.threshold;
+            return (
+              <li key={step.text} className="flex items-center gap-3 text-sm">
+                <span
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${
+                    complete
+                      ? "border-emerald-500 bg-emerald-500 text-white"
+                      : active
+                      ? "border-indigo-500 text-indigo-600"
+                      : "border-slate-200 text-transparent"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {complete ? "✓" : active ? <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-500" /> : null}
+                </span>
+                <span className={complete ? "text-slate-500" : active ? "font-medium text-slate-900" : "text-slate-400"}>
+                  {step.text.replace(/\.\.\.$/, "")}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </div>
   );

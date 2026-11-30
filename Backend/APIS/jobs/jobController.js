@@ -31,13 +31,15 @@ export const getJobs = asyncHandler(async (req, res) => {
     query.employerId = req.user._id;
   }
 
-  const jobs = await Job.find(query).sort({ createdAt: -1 });
+  const jobs = await Job.find(query)
+    .sort({ createdAt: -1 })
+    .populate("employerId", "companyName");
   res.status(200).json({ jobs });
 });
 
 export const getJobById = asyncHandler(async (req, res) => {
   ensureValidObjectId(req.params.id, "Job id");
-  const job = await Job.findById(req.params.id);
+  const job = await Job.findById(req.params.id).populate("employerId", "companyName");
   if (!job) {
     throw new ApiError(404, "Job not found.");
   }
