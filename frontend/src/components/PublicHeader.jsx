@@ -29,10 +29,10 @@ const PublicHeader = () => {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link className="button-secondary hidden sm:inline-flex" to={isAuthenticated ? "/history" : "/login"}>
+          <Link className="button-secondary hidden whitespace-nowrap sm:inline-flex" to={isAuthenticated ? "/history" : "/login"}>
             {isAuthenticated ? "History" : "Sign in"}
           </Link>
-          <Link className="button-primary" to={isAuthenticated ? "/dashboard" : "/register"}>
+          <Link className="button-primary whitespace-nowrap" to={isAuthenticated ? "/dashboard" : "/register"}>
             {isAuthenticated ? "Open workspace" : "Start free"}
           </Link>
         </div>

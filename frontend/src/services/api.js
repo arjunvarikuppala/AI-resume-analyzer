@@ -47,10 +47,23 @@ api.interceptors.response.use(
       window.dispatchEvent(new Event("auth:expired"));
     }
 
-    const message =
-      error.response?.data?.message ||
-      error.message ||
-      "Request failed. Check that the backend server is running.";
+    const status = error.response?.status;
+    let message;
+
+    if (!error.response) {
+      // Network failure, CORS block, or server asleep — never show raw axios text.
+      message = "We couldn't reach the server. Check your connection and try again.";
+    } else if (status === 503) {
+      message = "The service is temporarily unavailable. Please try again in a minute.";
+    } else if (status >= 500 && !error.response?.data?.message) {
+      message = "Something went wrong on our side. Please try again.";
+    } else {
+      message = error.response?.data?.message || "Request failed. Please try again.";
+    }
+
+    if (status >= 500) {
+      console.error("API error", status, error.response?.data);
+    }
 
     const apiError = new Error(message);
     apiError.details = error.response?.data?.details || [];

@@ -20,6 +20,7 @@ import {
 import AnalyzingOverlay from "../components/AnalyzingOverlay";
 import { applyToJob, getEmployeeApplications } from "../services/applicationService";
 import { getJobs } from "../services/jobService";
+import { useAuthStore } from "../stores/authStore";
 import { useResumeStore } from "../stores/resumeStore";
 
 const JobsPage = () => {
@@ -36,6 +37,7 @@ const JobsPage = () => {
   const [applying, setApplying] = useState(false);
   const fileInputRef = useRef(null);
 
+  const isEmployee = useAuthStore((state) => state.user?.role) !== "employer";
   const latestResume = useResumeStore((state) => state.latestResume);
   const uploadResume = useResumeStore((state) => state.uploadResume);
 
@@ -48,7 +50,8 @@ const JobsPage = () => {
     try {
       const [jobsData, applicationsData] = await Promise.all([
         getJobs(),
-        getEmployeeApplications().catch(() => []),
+        // Only job seekers have applications; employers would get a 403 here.
+        isEmployee ? getEmployeeApplications().catch(() => []) : Promise.resolve([]),
       ]);
       setJobs(jobsData);
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Eye, EyeOff, FileSearch, History, Lock, Sparkles, Zap } from "lucide-react";
+import { AlertCircle, ArrowRight, Eye, EyeOff, FileSearch, History, Lock, Sparkles, Zap } from "lucide-react";
 
 import PublicHeader from "../components/PublicHeader";
 import { useAuthStore } from "../stores/authStore";
@@ -40,7 +40,7 @@ const LoginPage = () => {
       <PublicHeader />
       <main className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-6 pt-6 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
         {/* Left Welcome Showcase */}
-        <section className="flex flex-col gap-6">
+        <section className="order-2 flex flex-col gap-6 lg:order-1">
           <div className="space-y-4">
             <span className="pill-indigo">
               <Sparkles className="h-3.5 w-3.5" />
@@ -54,7 +54,7 @@ const LoginPage = () => {
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="hidden gap-4 sm:grid sm:grid-cols-3">
             {[
               {
                 icon: History,
@@ -84,7 +84,7 @@ const LoginPage = () => {
         </section>
 
         {/* Right Login Card */}
-        <section className="panel my-auto w-full max-w-md shadow-xl shadow-slate-200/50 lg:ml-auto">
+        <section className="panel order-1 mx-auto my-auto w-full max-w-md shadow-xl shadow-slate-200/50 lg:order-2 lg:mr-0">
           <div className="flex items-center gap-2">
             <span className="pill-emerald">
               <Lock className="h-3.5 w-3.5" />
@@ -141,8 +141,8 @@ const LoginPage = () => {
             </div>
 
             {error ? (
-              <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-sm text-rose-700">
-                <span className="mt-0.5 shrink-0 font-bold">⚠️</span>
+              <div role="alert" className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-sm text-rose-700">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{error}</span>
               </div>
             ) : null}

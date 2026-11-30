@@ -44,7 +44,7 @@ const DashboardPage = () => {
 
   const latestScore = latestResume?.score ?? "--";
   const atsScore = latestResume?.atsScore ?? latestResume?.score ?? "--";
-  const jobMatchScore = latestResume?.jobMatchScore ? `${latestResume.jobMatchScore}%` : "Not evaluated";
+  const jobMatchScore = latestResume?.jobMatchScore ? `${latestResume.jobMatchScore}%` : "--";
 
   return (
     <div className="flex flex-col gap-8 pb-12">
@@ -54,12 +54,12 @@ const DashboardPage = () => {
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="panel flex flex-col justify-between shadow-sm">
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="pill-indigo">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="pill-indigo whitespace-nowrap">
                 <Sparkles className="h-3.5 w-3.5" />
                 Resume Dashboard
               </span>
-              <span className="text-xs font-medium text-slate-400">
+              <span className="min-w-0 truncate text-xs font-medium text-slate-400">
                 {user?.email}
               </span>
             </div>
@@ -72,37 +72,40 @@ const DashboardPage = () => {
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-3 gap-3">
-            <div className="metric-tile">
-              <div className="flex items-center gap-2 text-indigo-600">
-                <FileText className="h-4 w-4" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Analyses</span>
+          <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="metric-tile min-w-0 !p-3.5 sm:!p-5">
+              <div className="flex items-center gap-1.5 text-indigo-600">
+                <FileText className="h-4 w-4 shrink-0" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-[11px]">Analyses</span>
               </div>
               <p className="mt-2 text-2xl font-extrabold text-slate-900">{history.length}</p>
             </div>
 
-            <div className="metric-tile">
-              <div className="flex items-center gap-2 text-emerald-600">
-                <Award className="h-4 w-4" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Latest ATS</span>
+            <div className="metric-tile min-w-0 !p-3.5 sm:!p-5">
+              <div className="flex items-center gap-1.5 text-emerald-600">
+                <Award className="h-4 w-4 shrink-0" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-[11px]">Latest ATS</span>
               </div>
               <p className="mt-2 text-2xl font-extrabold text-slate-900">
                 {atsScore !== "--" ? `${atsScore}%` : "--"}
               </p>
             </div>
 
-            <div className="metric-tile">
-              <div className="flex items-center gap-2 text-blue-600">
-                <Target className="h-4 w-4" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Match Fit</span>
+            <div className="metric-tile min-w-0 !p-3.5 sm:!p-5">
+              <div className="flex items-center gap-1.5 text-blue-600">
+                <Target className="h-4 w-4 shrink-0" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-[11px]">Match Fit</span>
               </div>
               <p className="mt-2 text-2xl font-extrabold text-slate-900">{jobMatchScore}</p>
+              {jobMatchScore === "--" ? (
+                <p className="mt-1 text-[11px] leading-snug text-slate-400">Add a job description</p>
+              ) : null}
             </div>
           </div>
         </div>
 
         {/* AI Capabilities Card */}
-        <div className="panel-dark flex flex-col justify-between">
+        <div className="panel-dark flex flex-col gap-6">
           <div>
             <div className="flex items-center justify-between">
               <span className="pill !border-indigo-400/30 !bg-indigo-500/20 !text-indigo-300">
@@ -117,7 +120,7 @@ const DashboardPage = () => {
             </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-2.5">
+          <div className="grid flex-1 auto-rows-fr gap-2.5 sm:grid-cols-2">
             {[
               "ATS Parse Compatibility",
               "Missing Technical Keywords",
@@ -128,10 +131,10 @@ const DashboardPage = () => {
             ].map((feature) => (
               <div
                 key={feature}
-                className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-medium text-slate-200"
+                className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-slate-200 sm:text-[13px]"
               >
                 <CheckCircle className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                <span className="truncate">{feature}</span>
+                <span>{feature}</span>
               </div>
             ))}
           </div>

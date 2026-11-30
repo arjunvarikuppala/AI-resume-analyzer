@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
+import { AlertCircle,
   Briefcase,
   Building2,
   CheckCircle2,
@@ -52,7 +52,7 @@ const RegisterPage = () => {
       <PublicHeader />
       <main className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-6 pt-6 sm:px-6 lg:grid-cols-[1fr_1fr] lg:px-8">
         {/* Left Form Card */}
-        <section className="panel my-auto w-full max-w-xl shadow-xl shadow-slate-200/50">
+        <section className="panel mx-auto my-auto w-full max-w-xl shadow-xl shadow-slate-200/50 lg:mx-0">
           <div className="flex items-center gap-2">
             <span className="pill-indigo">
               <Sparkles className="h-3.5 w-3.5" />
@@ -198,8 +198,8 @@ const RegisterPage = () => {
 
             {/* Error Message Display */}
             {error ? (
-              <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-sm text-rose-700">
-                <span className="mt-0.5 shrink-0 font-bold">⚠️</span>
+              <div role="alert" className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-sm text-rose-700">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{error}</span>
               </div>
             ) : null}
@@ -243,7 +243,7 @@ const RegisterPage = () => {
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="hidden gap-4 sm:grid sm:grid-cols-2">
             {[
               {
                 icon: FileCheck,
