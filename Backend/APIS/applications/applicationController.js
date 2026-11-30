@@ -4,6 +4,7 @@ import Resume from "../../Models/Resume.js";
 import { calculateSemanticMatch } from "../../Services/geminiService.js";
 import asyncHandler from "../../utils/asyncHandler.js";
 import ApiError from "../../utils/ApiError.js";
+import { ensureValidObjectId } from "../../utils/validators.js";
 
 export const applyToJob = asyncHandler(async (req, res) => {
   if (req.user.role !== "employee") {
@@ -11,6 +12,8 @@ export const applyToJob = asyncHandler(async (req, res) => {
   }
 
   const { jobId, resumeId } = req.body;
+  ensureValidObjectId(jobId, "Job id");
+  ensureValidObjectId(resumeId, "Resume id");
 
   const job = await Job.findById(jobId);
   if (!job) throw new ApiError(404, "Job not found.");
@@ -78,6 +81,8 @@ export const updateApplicationStatus = asyncHandler(async (req, res) => {
   if (!["applied", "shortlisted", "rejected"].includes(status)) {
     throw new ApiError(400, "Invalid status.");
   }
+
+  ensureValidObjectId(req.params.id, "Application id");
 
   const application = await Application.findById(req.params.id).populate("jobId");
   if (!application) throw new ApiError(404, "Application not found.");

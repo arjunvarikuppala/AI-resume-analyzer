@@ -1,5 +1,15 @@
 import path from "path";
 
+import mongoose from "mongoose";
+
+import ApiError from "./ApiError.js";
+
+export const ensureValidObjectId = (value, label = "id") => {
+  if (!mongoose.Types.ObjectId.isValid(value)) {
+    throw new ApiError(400, `${label} is invalid.`);
+  }
+};
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SUPPORTED_EXTENSIONS = new Set([".pdf", ".docx"]);
 const SUPPORTED_MIME_TYPES = new Set([

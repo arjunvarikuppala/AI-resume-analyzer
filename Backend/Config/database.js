@@ -36,13 +36,28 @@ export const connectDatabase = async () => {
     });
   };
 
+  // Fallback databases (local / in-memory) lose data on restart, so they are only
+  // used outside production unless explicitly enabled with ALLOW_DB_FALLBACK=true.
+  const allowFallback =
+    process.env.ALLOW_DB_FALLBACK === "true" ||
+    (process.env.NODE_ENV !== "production" && process.env.ALLOW_DB_FALLBACK !== "false");
+
   databaseConnectionPromise = (async () => {
     if (primaryUri) {
       try {
         return await tryConnect(primaryUri, "Primary MONGO_URI");
       } catch (primaryError) {
+        if (!allowFallback) {
+          databaseConnectionPromise = undefined;
+          const msg = `MongoDB connection failed: Primary MONGO_URI unreachable (${primaryError.message})`;
+          console.error(`❌ ${msg}`);
+          throw new Error(msg);
+        }
         console.warn(`⚠️ Primary MongoDB connection failed (${primaryError.message}). Attempting local fallback...`);
       }
+    } else if (!allowFallback) {
+      databaseConnectionPromise = undefined;
+      throw new Error("MongoDB connection failed: MONGO_URI is not set.");
     }
 
     try {
